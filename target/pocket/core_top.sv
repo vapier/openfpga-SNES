@@ -362,6 +362,9 @@ module core_top (
         32'h90: begin
           swap_controllers <= bridge_wr_data[0];
         end
+        32'h90: begin
+          bind_controllers <= bridge_wr_data[7:0];
+        end
         32'h100: begin
           multitap_enabled <= bridge_wr_data[0];
         end
@@ -689,6 +692,7 @@ module core_top (
   reg [7:0] dpad_aim_speed = 0;
   reg [7:0] joystick_deadzone;
   reg mouse_enabled;
+  reg [7:0] bind_controllers;
 
   reg use_square_pixels = 0;
   reg blend_enabled = 0;
@@ -705,12 +709,13 @@ module core_top (
   wire [7:0] dpad_aim_speed_s;
   wire [7:0] joystick_deadzone_s;
   wire mouse_enabled_s;
+  wire [7:0] bind_controllers_s;
 
   wire use_square_pixels_s;
   wire blend_enabled_s;
 
   synch_3 #(
-      .WIDTH(26)
+      .WIDTH(27)
   ) settings_s (
       {
         reset_button,
@@ -723,6 +728,7 @@ module core_top (
         dpad_aim_speed,
         joystick_deadzone,
         mouse_enabled,
+        bind_controllers,
         use_square_pixels,
         blend_enabled
       },
@@ -737,6 +743,7 @@ module core_top (
         dpad_aim_speed_s,
         joystick_deadzone_s,
         mouse_enabled_s,
+        bind_controllers_s,
         use_square_pixels_s,
         blend_enabled_s
       },
@@ -765,6 +772,8 @@ module core_top (
     rtc_time[7:0]  // Second
   };
 
+  wire [15:0] p1_key_s = bind_controllers == 1 ? cont1_key_s | cont2_key_s : cont1_key_s;
+
   MAIN_SNES snes (
       .clk_mem_85_9 (clk_mem_85_9),
       .clk_sys_21_48(clk_sys_21_48),
@@ -786,18 +795,18 @@ module core_top (
       .blend_enabled(blend_enabled_s),
 
       // Input
-      .p1_button_a(cont1_key_s[4]),
-      .p1_button_b(cont1_key_s[5]),
-      .p1_button_x(cont1_key_s[6]),
-      .p1_button_y(cont1_key_s[7]),
-      .p1_button_trig_l(cont1_key_s[8]),
-      .p1_button_trig_r(cont1_key_s[9]),
-      .p1_button_start(cont1_key_s[15]),
-      .p1_button_select(cont1_key_s[14]),
-      .p1_dpad_up(cont1_key_s[0]),
-      .p1_dpad_down(cont1_key_s[1]),
-      .p1_dpad_left(cont1_key_s[2]),
-      .p1_dpad_right(cont1_key_s[3]),
+      .p1_button_a(p1_key_s[4]),
+      .p1_button_b(p1_key_s[5]),
+      .p1_button_x(p1_key_s[6]),
+      .p1_button_y(p1_key_s[7]),
+      .p1_button_trig_l(p1_key_s[8]),
+      .p1_button_trig_r(p1_key_s[9]),
+      .p1_button_start(p1_key_s[15]),
+      .p1_button_select(p1_key_s[14]),
+      .p1_dpad_up(p1_key_s[0]),
+      .p1_dpad_down(p1_key_s[1]),
+      .p1_dpad_left(p1_key_s[2]),
+      .p1_dpad_right(p1_key_s[3]),
 
       .p1_lstick_x(cont1_joy_x_calibrated),
       .p1_lstick_y(cont1_joy_y_calibrated),

@@ -44,6 +44,17 @@
         "value": 1
       },
       {
+        "name": "Bind P1 & P2",
+        "id": 18,
+        "type": "check",
+        "enabled": true,
+        "persist": false,
+        "address": "0x90",
+        "writeonly": true,
+        "defaultval": 0,
+        "value": 1
+      },
+      {
         "name": "Use Multitap",
         "id": 20,
         "type": "check",
